@@ -1,5 +1,6 @@
 <?php
 
+use Imba28\OpenDxpOAuth2AdminBundle\Controller\OAuth2Controller;
 use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminAuthenticator;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserRepository;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserSynchronizer;
@@ -20,4 +21,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(OAuth2AdminAuthenticator::class)
         ->call('setLogger', [service('logger')])
         ->tag('monolog.logger', ['channel' => 'security']);
+
+    $services->set(OAuth2Controller::class)
+        ->public()
+        ->tag('controller.service_arguments');
 };
