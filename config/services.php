@@ -1,8 +1,11 @@
 <?php
 
+use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminAuthenticator;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserRepository;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserSynchronizer;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services()
@@ -13,4 +16,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(UserRepository::class);
     $services->set(UserSynchronizer::class);
+
+    $services->set(OAuth2AdminAuthenticator::class)
+        ->call('setLogger', [service('logger')])
+        ->tag('monolog.logger', ['channel' => 'security']);
 };

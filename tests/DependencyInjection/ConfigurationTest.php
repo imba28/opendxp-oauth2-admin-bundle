@@ -17,6 +17,7 @@ class ConfigurationTest extends TestCase
         self::assertSame('groups', $config['claims']['groups']);
         self::assertFalse($config['create_users']);
         self::assertSame('none', $config['link_existing_users']);
+        self::assertFalse($config['pkce']);
         self::assertSame('sub', $config['claims']['id']);
         self::assertNull($config['folder']);
     }
