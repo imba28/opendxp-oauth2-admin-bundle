@@ -1,0 +1,30 @@
+<style>
+    #oauth2-admin-login {
+        margin: 20px 0 10px;
+    }
+
+    #content #oauth2-admin-login button {
+        background: transparent;
+        color: var(--color-opendxp-white);
+        box-shadow: inset 0 0 0 2px var(--color-opendxp-neutral-d);
+        text-transform: none;
+    }
+</style>
+
+<div id="oauth2-admin-login">
+    {% for client, label in oauth2AdminClients %}
+        <form method="get" action="{{ path('opendxp_oauth2_admin_connect', {client: client}) }}">
+            <button type="submit">{{ label }}</button>
+        </form>
+    {% endfor %}
+</div>
+
+<script {{ opendxp_csp.getNonceHtmlAttribute()|raw }}>
+    (function () {
+        var buttons = document.getElementById('oauth2-admin-login');
+        var loginForm = document.getElementById('form-element');
+        if (buttons && loginForm) {
+            loginForm.parentNode.insertBefore(buttons, loginForm.nextSibling);
+        }
+    })();
+</script>
