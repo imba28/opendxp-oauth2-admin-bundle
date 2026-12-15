@@ -3,7 +3,6 @@
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\Config\RectorConfig;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([__DIR__.'/config', __DIR__.'/src'])
@@ -14,5 +13,4 @@ return RectorConfig::configure()
     ->withSkip([
         ExplicitNullableObjectInstanceRector::class,
         NarrowObjectReturnTypeRector::class,
-        SafeDeclareStrictTypesRector::class,
     ]);

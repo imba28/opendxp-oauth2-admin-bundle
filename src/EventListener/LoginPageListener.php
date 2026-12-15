@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\EventListener;
 
 use Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection\Configuration;

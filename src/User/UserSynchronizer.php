@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\User;
 
 use Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection\Configuration;
@@ -40,19 +42,20 @@ final readonly class UserSynchronizer
     {
         $config = $this->clients[$client] ?? throw new AuthenticationException(\sprintf('Unknown client "%s"', $client));
         $claims = new ClaimReader($data);
+        $keys = array_map(strval(...), $config['claims']);
 
-        $id = $claims->string($config['claims']['id']);
+        $id = $claims->string($keys['id']);
         if (null === $id) {
-            throw new AuthenticationException(\sprintf('Claim "%s" with the id of the user is missing', $config['claims']['id']));
+            throw new AuthenticationException(\sprintf('Claim "%s" with the id of the user is missing', $keys['id']));
         }
         $provider = self::PROVIDER_PREFIX.$client.':'.$id;
         if (\strlen($provider) > 255) {
-            throw new AuthenticationException(\sprintf('The id of the user is too long (claim "%s")', $config['claims']['id']));
+            throw new AuthenticationException(\sprintf('The id of the user is too long (claim "%s")', $keys['id']));
         }
 
-        $username = $claims->string($config['claims']['username']);
-        $email = $claims->string($config['claims']['email']);
-        $groups = $claims->list($config['claims']['groups']);
+        $username = $claims->string($keys['username']);
+        $email = $claims->string($keys['email']);
+        $groups = $claims->list($keys['groups']);
         $mapping = GroupMapping::fromConfig($config);
 
         if (!$mapping->isAllowed($groups)) {
@@ -69,10 +72,10 @@ final readonly class UserSynchronizer
             if (null !== $email) {
                 $user->setEmail($email);
             }
-            if (null !== $firstname = $claims->string($config['claims']['firstname'])) {
+            if (null !== $firstname = $claims->string($keys['firstname'])) {
                 $user->setFirstname($firstname);
             }
-            if (null !== $lastname = $claims->string($config['claims']['lastname'])) {
+            if (null !== $lastname = $claims->string($keys['lastname'])) {
                 $user->setLastname($lastname);
             }
             if ($mapping->managesPermissions()) {
@@ -128,13 +131,13 @@ final readonly class UserSynchronizer
             throw new AuthenticationException(\sprintf('User "%s" does not exist', $username));
         }
 
-        return $this->createUser($username, $provider, $config['language'], $config['folder']);
+        return $this->createUser($username, $provider, (string) $config['language'], (string) $config['folder']);
     }
 
-    private function createUser(string $username, string $provider, string $language, ?string $folder): User
+    private function createUser(string $username, string $provider, string $language, string $folder): User
     {
         $user = new User();
-        $user->setParentId(null !== $folder ? $this->users->findOrCreateFolder($folder) : 0);
+        $user->setParentId('' !== $folder ? $this->users->findOrCreateFolder($folder) : 0);
         $user->setName($username);
         $user->setProvider($provider);
         $user->setActive(true);
