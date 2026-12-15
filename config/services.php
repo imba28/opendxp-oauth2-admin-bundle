@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Imba28\OpenDxpOAuth2AdminBundle\Controller\OAuth2Controller;
 use Imba28\OpenDxpOAuth2AdminBundle\EventListener\LoginPageListener;
 use Imba28\OpenDxpOAuth2AdminBundle\EventListener\LostPasswordListener;

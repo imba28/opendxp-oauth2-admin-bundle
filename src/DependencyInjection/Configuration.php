@@ -1,10 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection;
 
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
+/**
+ * @phpstan-type ClientConfig array{
+ *     label: string,
+ *     scopes: string[],
+ *     claims: array{id: string, username: string, email: ?string, firstname: ?string, lastname: ?string, groups: ?string},
+ *     link_existing_users: 'none'|'username'|'email',
+ *     pkce: bool,
+ *     create_users: bool,
+ *     language: string,
+ *     folder: ?string,
+ *     admin_groups: string[],
+ *     roles: array<string, string[]>,
+ * }
+ */
 final class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder
@@ -18,7 +34,7 @@ final class Configuration implements ConfigurationInterface
                     ->useAttributeAsKey('name')
                     ->arrayPrototype()
                         ->validate()
-                            ->ifTrue(static fn (array $client) => $client['create_users'] && [] === $client['admin_groups'] && [] === $client['roles'])
+                            ->ifTrue(static fn (array $client): bool => $client['create_users'] && [] === $client['admin_groups'] && [] === $client['roles'])
                             ->thenInvalid('"create_users" requires "admin_groups" or "roles", otherwise every user of the provider could log in.')
                         ->end()
                         ->validate()

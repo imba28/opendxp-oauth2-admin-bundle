@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\Controller;
 
+use Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection\Configuration;
 use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminAuthenticator;
 use Imba28\OpenDxpOAuth2AdminBundle\Security\StateCookie;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
@@ -10,8 +13,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * @phpstan-import-type ClientConfig from Configuration
+ */
 final readonly class OAuth2Controller
 {
+    /**
+     * @param array<string, ClientConfig> $clients
+     */
     public function __construct(
         private ClientRegistry $clientRegistry,
         private array $clients,

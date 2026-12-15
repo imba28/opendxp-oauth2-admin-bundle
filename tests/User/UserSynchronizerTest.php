@@ -168,6 +168,15 @@ class UserSynchronizerTest extends TestCase
         $this->synchronizer()->synchronize('idp', ['sub' => '123', 'groups' => ['admins']]);
     }
 
+    public function testConfigWithANumericFolderAndADisabledClaim(): void
+    {
+        $user = $this->synchronizer(['folder' => 2024, 'claims' => ['email' => false]])
+            ->synchronize('idp', ['sub' => '7', 'preferred_username' => 'erika', 'email' => 'erika@example.com', 'groups' => ['admins']]);
+
+        self::assertSame(77, $user->getParentId());
+        self::assertNull($user->getEmail());
+    }
+
     private function synchronizer(array $client = []): UserSynchronizer
     {
         $clients = (new Processor())->processConfiguration(new Configuration(), [['clients' => ['idp' => $client + [

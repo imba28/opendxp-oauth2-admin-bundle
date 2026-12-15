@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\Security;
 
+use Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection\Configuration;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserSynchronizer;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use OpenDxp\Bundle\AdminBundle\Security\Authenticator\AdminAbstractAuthenticator;
@@ -21,11 +24,16 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Extends the authenticator base class of the OpenDXP admin, so the login behaves like the password login
  * (user language, failure redirect to the login page).
+ *
+ * @phpstan-import-type ClientConfig from Configuration
  */
 final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
 {
-    public const CHECK_ROUTE = 'opendxp_oauth2_admin_check';
+    public const string CHECK_ROUTE = 'opendxp_oauth2_admin_check';
 
+    /**
+     * @param array<string, ClientConfig> $clients
+     */
     public function __construct(
         EventDispatcherInterface $dispatcher,
         RouterInterface $router,
@@ -37,7 +45,7 @@ final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
         parent::__construct($dispatcher, $router, $translator);
     }
 
-    public function supports(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         return self::CHECK_ROUTE === $request->attributes->get('_route')
             && isset($this->clients[$request->attributes->get('client')]);
@@ -68,7 +76,7 @@ final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
 
         $user = $this->userSynchronizer->synchronize($clientName, $data);
 
-        return new SelfValidatingPassport(new UserBadge($user->getName(), static fn () => new User($user)));
+        return new SelfValidatingPassport(new UserBadge((string) $user->getName(), static fn (): User => new User($user)));
     }
 
     public function createToken(Passport $passport, string $firewallName): TokenInterface
@@ -81,7 +89,7 @@ final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
      * provider, so a redirect would still count as cross-site and the browser would not send the
      * SameSite=Strict session cookie of OpenDXP.
      */
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
+    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
     {
         parent::onAuthenticationSuccess($request, $token, $firewallName);
 

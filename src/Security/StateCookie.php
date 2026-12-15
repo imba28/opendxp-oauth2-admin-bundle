@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\Security;
 
 use Symfony\Component\HttpFoundation\Cookie;
@@ -14,11 +16,11 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class StateCookie
 {
-    public const NAME = 'opendxp_oauth2_admin_state';
+    public const string NAME = 'opendxp_oauth2_admin_state';
 
-    private const PATH = '/admin/login/oauth2/';
+    private const string PATH = '/admin/login/oauth2/';
 
-    private const LIFETIME = 600;
+    private const int LIFETIME = 600;
 
     public static function generateState(): string
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Imba28\OpenDxpOAuth2AdminBundle\User;
 
 /**
@@ -7,6 +9,9 @@ namespace Imba28\OpenDxpOAuth2AdminBundle\User;
  */
 final readonly class ClaimReader
 {
+    /**
+     * @param array<array-key, mixed> $data
+     */
     public function __construct(private array $data)
     {
     }
@@ -39,9 +44,9 @@ final readonly class ClaimReader
         }
 
         return array_values(array_filter(array_map(
-            static fn ($item) => \is_string($item) || \is_int($item) ? (string) $item : null,
+            static fn ($item): ?string => \is_string($item) || \is_int($item) ? (string) $item : null,
             $value,
-        ), static fn (?string $item) => null !== $item && '' !== $item));
+        ), static fn (?string $item): bool => null !== $item && '' !== $item));
     }
 
     private function get(?string $claim): mixed

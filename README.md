@@ -121,6 +121,8 @@ Users are identified by their id at the provider (`sub`). On the first login:
 ```bash
 composer install
 vendor/bin/phpunit
+vendor/bin/phpstan analyse
+vendor/bin/rector
 ```
 
 End-to-end tests (Docker):
