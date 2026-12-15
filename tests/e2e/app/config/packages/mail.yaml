@@ -1,0 +1,8 @@
+opendxp:
+    general:
+        domain: opendxp
+
+framework:
+    mailer:
+        transports:
+            main: smtp://mail:1025

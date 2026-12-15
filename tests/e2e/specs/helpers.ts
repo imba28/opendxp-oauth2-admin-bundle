@@ -73,10 +73,10 @@ export async function findId(type: 'role' | 'userfolder', name: string): Promise
     return rows[0]?.id;
 }
 
-export async function createUser(name: string, admin = false): Promise<number> {
+export async function createUser(name: string, admin = false, email: string | null = null): Promise<number> {
     const [result] = await (await db()).query<mysql.ResultSetHeader>(
-        "INSERT INTO users (parentId, type, name, password, active, admin) VALUES (0, 'user', ?, ?, 1, ?)",
-        [name, 'not-a-valid-hash', admin ? 1 : 0],
+        "INSERT INTO users (parentId, type, name, password, active, admin, email) VALUES (0, 'user', ?, ?, 1, ?, ?)",
+        [name, 'not-a-valid-hash', admin ? 1 : 0, email],
     );
 
     return result.insertId;
@@ -85,4 +85,20 @@ export async function createUser(name: string, admin = false): Promise<number> {
 export async function closeDb(): Promise<void> {
     await connection?.end();
     connection = undefined;
+}
+
+export async function requestPasswordReset(page: Page, username: string): Promise<void> {
+    await page.goto('/admin/login/lostpassword');
+    await page.locator('input[name="username"]').fill(username);
+    await page.locator('button[type="submit"]').click();
+    await expect(page.locator('.text.success')).toBeVisible();
+}
+
+export async function countMails(to: string): Promise<number> {
+    const url = new URL('/api/v1/search', process.env.MAIL_URL ?? 'http://mail:8025');
+    url.searchParams.set('query', `to:"${to}"`);
+    const response = await fetch(url);
+    expect(response.ok).toBe(true);
+
+    return ((await response.json()) as { messages_count: number }).messages_count;
 }

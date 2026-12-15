@@ -22,6 +22,9 @@ services:
         environment:
             JSON_CONFIG: '{"interactiveLogin": true}'
 
+    mail:
+        image: axllent/mailpit:v1.35.1
+
     opendxp:
         build:
             context: ../..
@@ -42,6 +45,7 @@ services:
         depends_on:
             db: { condition: service_healthy }
             oidc: { condition: service_started }
+            mail: { condition: service_started }
         healthcheck:
             test: [CMD-SHELL, "curl -fs http://localhost/admin/login -o /dev/null"]
             interval: 3s
@@ -54,6 +58,7 @@ services:
         command: [sh, -c, "npm ci --no-audit --no-fund && npx playwright test"]
         environment:
             BASE_URL: http://opendxp
+            MAIL_URL: http://mail:8025
             DATABASE_URL: mysql://opendxp:opendxp@db/opendxp
             CI: ${CI:-}
             HOME: /tmp

@@ -2,6 +2,7 @@
 
 use Imba28\OpenDxpOAuth2AdminBundle\Controller\OAuth2Controller;
 use Imba28\OpenDxpOAuth2AdminBundle\EventListener\LoginPageListener;
+use Imba28\OpenDxpOAuth2AdminBundle\EventListener\LostPasswordListener;
 use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminAuthenticator;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserRepository;
 use Imba28\OpenDxpOAuth2AdminBundle\User\UserSynchronizer;
@@ -28,4 +29,5 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $services->set(LoginPageListener::class);
+    $services->set(LostPasswordListener::class);
 };

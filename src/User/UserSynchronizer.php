@@ -14,6 +14,8 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 final readonly class UserSynchronizer
 {
+    public const PROVIDER_PREFIX = 'oauth2:';
+
     private const NAME_PATTERN = '/^[a-zA-Z0-9\-\.~_@]+$/';
 
     public function __construct(
@@ -37,7 +39,7 @@ final readonly class UserSynchronizer
         if (null === $id) {
             throw new AuthenticationException(\sprintf('Claim "%s" with the id of the user is missing', $config['claims']['id']));
         }
-        $provider = 'oauth2:'.$client.':'.$id;
+        $provider = self::PROVIDER_PREFIX.$client.':'.$id;
         if (\strlen($provider) > 255) {
             throw new AuthenticationException(\sprintf('The id of the user is too long (claim "%s")', $config['claims']['id']));
         }

@@ -112,7 +112,7 @@ Users are identified by their id at the provider (`sub`). On the first login:
 - **Linking:** anyone who can choose their username or email at the provider can take over the matching
   OpenDXP user. Only enable it while onboarding users, and `email` only with verified addresses.
 - **Passwords:** linked users keep their OpenDXP password, which bypasses the group check. Reset it to a
-  random value.
+  random value. They get no "lost password" mails, so keep an admin without a provider for emergencies.
 - **Two-factor authentication:** the one of OpenDXP is skipped, enforce it at the provider.
 - **Reverse proxy:** configure `framework.trusted_proxies`, otherwise the state cookie is not `Secure`.
 

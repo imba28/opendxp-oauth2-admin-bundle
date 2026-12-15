@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import {
     closeDb,
+    countMails,
     createUser,
     expectAdmin,
     expectLoginFailed,
     findId,
     findUser,
     loginWithProvider,
+    requestPasswordReset,
     unique,
 } from './helpers';
 
@@ -143,6 +145,36 @@ test.describe('client linking existing users by username', () => {
         await expectLoginFailed(page);
         expect(await findUser('name', username)).toBeUndefined();
     });
+});
+
+test('only users without a provider can reset their password', async ({ browser, page }) => {
+    const created = unique('created');
+    const linked = unique('linked');
+    const local = unique('local');
+    await createUser(linked, false, `${linked}@example.test`);
+    await createUser(local, false, `${local}@example.test`);
+
+    for (const [label, username, groups] of [
+        ['Log in with Mock', created, ['cms-editors']],
+        ['Log in with Linking', linked, []],
+    ] as const) {
+        const login = await browser.newPage();
+        await loginWithProvider(login, label, unique('sub'), {
+            preferred_username: username,
+            email: `${username}@example.test`,
+            groups,
+        });
+        await expectAdmin(login);
+        await login.close();
+    }
+
+    await requestPasswordReset(page, created);
+    await requestPasswordReset(page, linked);
+    await requestPasswordReset(page, local);
+
+    await expect.poll(() => countMails(`${local}@example.test`)).toBe(1);
+    expect(await countMails(`${created}@example.test`)).toBe(0);
+    expect(await countMails(`${linked}@example.test`)).toBe(0);
 });
 
 test.describe('state and PKCE', () => {
