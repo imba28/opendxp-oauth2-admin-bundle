@@ -52,7 +52,7 @@ services:
             retries: 100
 
     playwright:
-        image: mcr.microsoft.com/playwright:v1.49.1-noble
+        image: mcr.microsoft.com/playwright:v1.66.0-noble
         user: ${E2E_UID:-1000}:${E2E_GID:-1000}
         working_dir: /e2e
         command: [sh, -c, "npm ci --no-audit --no-fund && npx playwright test"]
