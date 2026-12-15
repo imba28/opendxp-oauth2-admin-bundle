@@ -1,0 +1,14 @@
+opendxp_oauth2_admin:
+    clients:
+        mock:
+            label: Log in with Mock
+            scopes: [openid, profile, email]
+            pkce: true
+            folder: SSO
+            admin_groups: [cms-admins]
+            roles:
+                Editor: [cms-editors]
+        linking:
+            label: Log in with Linking
+            scopes: [openid, profile, email]
+            link_existing_users: username

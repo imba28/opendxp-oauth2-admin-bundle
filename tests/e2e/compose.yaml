@@ -1,0 +1,63 @@
+#   docker compose -f tests/e2e/compose.yaml run --rm --build playwright
+#   docker compose -f tests/e2e/compose.yaml down -v
+name: opendxp-oauth2-admin-e2e
+
+services:
+    db:
+        image: mariadb:10.11
+        command: [mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_general_ci]
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: opendxp
+            MYSQL_USER: opendxp
+            MYSQL_PASSWORD: opendxp
+        tmpfs: [/var/lib/mysql]
+        healthcheck:
+            test: [CMD-SHELL, "mariadb -uopendxp -popendxp opendxp -e 'SELECT 1'"]
+            interval: 2s
+            retries: 60
+
+    oidc:
+        image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+        environment:
+            JSON_CONFIG: '{"interactiveLogin": true}'
+
+    opendxp:
+        build:
+            context: ../..
+            dockerfile: tests/e2e/app/Dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:-8.3}
+                OPENDXP_VERSION: ${OPENDXP_VERSION:-^1.5}
+        environment:
+            APP_ENV: prod
+            OPENDXP_INSTALL_MYSQL_HOST_SOCKET: db
+            OPENDXP_INSTALL_MYSQL_PORT: 3306
+            OPENDXP_INSTALL_MYSQL_USERNAME: opendxp
+            OPENDXP_INSTALL_MYSQL_PASSWORD: opendxp
+            OPENDXP_INSTALL_MYSQL_DATABASE: opendxp
+            PHP_CLI_SERVER_WORKERS: 8
+        volumes:
+            - ../..:/bundle:ro
+        depends_on:
+            db: { condition: service_healthy }
+            oidc: { condition: service_started }
+        healthcheck:
+            test: [CMD-SHELL, "curl -fs http://localhost/admin/login -o /dev/null"]
+            interval: 3s
+            retries: 100
+
+    playwright:
+        image: mcr.microsoft.com/playwright:v1.49.1-noble
+        user: ${E2E_UID:-1000}:${E2E_GID:-1000}
+        working_dir: /e2e
+        command: [sh, -c, "npm ci --no-audit --no-fund && npx playwright test"]
+        environment:
+            BASE_URL: http://opendxp
+            DATABASE_URL: mysql://opendxp:opendxp@db/opendxp
+            CI: ${CI:-}
+            HOME: /tmp
+        volumes:
+            - .:/e2e
+        depends_on:
+            opendxp: { condition: service_healthy }

@@ -1,0 +1,6 @@
+# The rejected logins of the tests count for the login throttling of the admin firewall (per IP), so
+# repeated runs against the same instance would be locked out: keep the limiter state per request only.
+services:
+    cache.rate_limiter:
+        parent: cache.adapter.array
+        tags: [cache.pool]

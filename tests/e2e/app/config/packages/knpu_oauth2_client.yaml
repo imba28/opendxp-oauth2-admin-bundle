@@ -1,0 +1,28 @@
+# The mock provider is reached as "oidc" by the browser and by OpenDXP (same Docker network).
+knpu_oauth2_client:
+    clients:
+        mock:
+            type: generic
+            provider_class: League\OAuth2\Client\Provider\GenericProvider
+            client_id: opendxp
+            client_secret: secret
+            redirect_route: opendxp_oauth2_admin_check
+            redirect_params: { client: mock }
+            provider_options:
+                urlAuthorize: http://oidc:8080/default/authorize
+                urlAccessToken: http://oidc:8080/default/token
+                urlResourceOwnerDetails: http://oidc:8080/default/userinfo
+                scopeSeparator: ' '
+                pkceMethod: S256
+        linking:
+            type: generic
+            provider_class: League\OAuth2\Client\Provider\GenericProvider
+            client_id: opendxp
+            client_secret: secret
+            redirect_route: opendxp_oauth2_admin_check
+            redirect_params: { client: linking }
+            provider_options:
+                urlAuthorize: http://oidc:8080/linking/authorize
+                urlAccessToken: http://oidc:8080/linking/token
+                urlResourceOwnerDetails: http://oidc:8080/linking/userinfo
+                scopeSeparator: ' '

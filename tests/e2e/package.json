@@ -1,0 +1,11 @@
+{
+    "name": "opendxp-oauth2-admin-bundle-e2e",
+    "private": true,
+    "scripts": {
+        "test": "playwright test"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.49.1",
+        "mysql2": "^3.11.5"
+    }
+}

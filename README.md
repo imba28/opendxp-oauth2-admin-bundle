@@ -123,6 +123,16 @@ composer install
 vendor/bin/phpunit
 ```
 
+End-to-end tests (Docker):
+
+```bash
+docker compose -f tests/e2e/compose.yaml run --rm --build playwright
+docker compose -f tests/e2e/compose.yaml down -v
+```
+
+Set `PHP_VERSION` (default `8.3`) and `OPENDXP_VERSION` (default `^1.5`) to test other versions, `E2E_UID` and
+`E2E_GID` if your user id is not 1000.
+
 ## License
 
 GPL-3.0-or-later, like OpenDXP.

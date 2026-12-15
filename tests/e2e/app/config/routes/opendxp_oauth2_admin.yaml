@@ -1,0 +1,2 @@
+opendxp_oauth2_admin:
+    resource: "@OpenDxpOAuth2AdminBundle/config/routes.php"
