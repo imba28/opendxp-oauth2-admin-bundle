@@ -1,0 +1,30 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended", "schedule:weekly"],
+    "ignorePaths": [],
+    "constraintsFiltering": "strict",
+    "packageRules": [
+        {
+            "description": "Keep supporting the old major version, projects using this bundle may need it",
+            "matchManagers": ["composer"],
+            "matchDepTypes": ["require"],
+            "rangeStrategy": "widen"
+        },
+        {
+            "description": "The npm package and the Docker image need the same version",
+            "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
+            "groupName": "playwright"
+        },
+        {
+            "description": "The PHP version comes from the test matrix",
+            "matchPackageNames": ["opendxp/opendxp"],
+            "enabled": false
+        },
+        {
+            "description": "Keep the MariaDB version of the OpenDXP skeleton",
+            "matchPackageNames": ["mariadb"],
+            "matchUpdateTypes": ["major"],
+            "enabled": false
+        }
+    ]
+}
