@@ -42,9 +42,9 @@ final readonly class ClaimReader
         }
 
         return array_values(array_filter(array_map(
-            static fn ($item) => \is_string($item) || \is_int($item) ? (string) $item : null,
+            static fn ($item): ?string => \is_string($item) || \is_int($item) ? (string) $item : null,
             $value,
-        ), static fn (?string $item) => null !== $item && '' !== $item));
+        ), static fn (?string $item): bool => null !== $item && '' !== $item));
     }
 
     private function get(?string $claim): mixed

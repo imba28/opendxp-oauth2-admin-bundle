@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
 final class OpenDxpOAuth2AdminExtension extends Extension implements PrependExtensionInterface
 {
-    private const FIREWALL_SETTINGS = 'opendxp_admin_bundle.firewall_settings';
+    private const string FIREWALL_SETTINGS = 'opendxp_admin_bundle.firewall_settings';
 
     public function load(array $configs, ContainerBuilder $container): void
     {

@@ -17,9 +17,9 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 final readonly class UserSynchronizer
 {
-    public const PROVIDER_PREFIX = 'oauth2:';
+    public const string PROVIDER_PREFIX = 'oauth2:';
 
-    private const NAME_PATTERN = '/^[a-zA-Z0-9\-\.~_@]+$/';
+    private const string NAME_PATTERN = '/^[a-zA-Z0-9\-\.~_@]+$/';
 
     /**
      * @param array<string, ClientConfig> $clients

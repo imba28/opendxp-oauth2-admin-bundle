@@ -32,7 +32,7 @@ final class Configuration implements ConfigurationInterface
                     ->useAttributeAsKey('name')
                     ->arrayPrototype()
                         ->validate()
-                            ->ifTrue(static fn (array $client) => $client['create_users'] && [] === $client['admin_groups'] && [] === $client['roles'])
+                            ->ifTrue(static fn (array $client): bool => $client['create_users'] && [] === $client['admin_groups'] && [] === $client['roles'])
                             ->thenInvalid('"create_users" requires "admin_groups" or "roles", otherwise every user of the provider could log in.')
                         ->end()
                         ->validate()

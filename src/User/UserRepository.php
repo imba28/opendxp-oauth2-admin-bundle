@@ -10,7 +10,7 @@ use Symfony\Component\Lock\LockFactory;
 
 class UserRepository
 {
-    private const FOLDER_LOCK_TTL = 5;
+    private const int FOLDER_LOCK_TTL = 5;
 
     public function __construct(private readonly LockFactory $lockFactory)
     {

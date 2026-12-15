@@ -27,7 +27,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
 {
-    public const CHECK_ROUTE = 'opendxp_oauth2_admin_check';
+    public const string CHECK_ROUTE = 'opendxp_oauth2_admin_check';
 
     /**
      * @param array<string, ClientConfig> $clients
@@ -74,7 +74,7 @@ final class OAuth2AdminAuthenticator extends AdminAbstractAuthenticator
 
         $user = $this->userSynchronizer->synchronize($clientName, $data);
 
-        return new SelfValidatingPassport(new UserBadge((string) $user->getName(), static fn () => new User($user)));
+        return new SelfValidatingPassport(new UserBadge((string) $user->getName(), static fn (): User => new User($user)));
     }
 
     public function createToken(Passport $passport, string $firewallName): TokenInterface

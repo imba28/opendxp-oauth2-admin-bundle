@@ -29,8 +29,8 @@ jobs:
                   COMPOSER_MEMORY_LIMIT: -1
             - run: vendor/bin/phpunit
 
-    phpstan:
-        name: PHPStan
+    static-analysis:
+        name: PHPStan and Rector
         runs-on: ubuntu-latest
         timeout-minutes: 10
         container: opendxp/opendxp:php8.3-latest
@@ -41,6 +41,8 @@ jobs:
                   COMPOSER_ALLOW_SUPERUSER: 1
                   COMPOSER_MEMORY_LIMIT: -1
             - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+            - run: vendor/bin/rector process --dry-run --no-progress-bar
+              if: '!cancelled()'
 
     e2e:
         name: E2E (PHP ${{ matrix.php }}, OpenDXP ${{ matrix.opendxp }})
