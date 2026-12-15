@@ -9,6 +9,7 @@
         "knpuniversity/oauth2-client-bundle": "^2.18",
         "open-dxp/admin-bundle": "^1.5",
         "open-dxp/opendxp": "^1.5",
+        "symfony/lock": "^7.4",
         "symfony/security-bundle": "^7.0"
     },
     "require-dev": {

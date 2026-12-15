@@ -6,9 +6,16 @@ use OpenDxp\Model\User;
 use OpenDxp\Model\User\Folder;
 use OpenDxp\Model\User\Listing;
 use OpenDxp\Model\User\Role;
+use Symfony\Component\Lock\LockFactory;
 
 class UserRepository
 {
+    private const FOLDER_LOCK_TTL = 5;
+
+    public function __construct(private readonly LockFactory $lockFactory)
+    {
+    }
+
     public function findByProvider(string $provider): ?User
     {
         return $this->findOneBy('provider = ?', $provider);
@@ -31,17 +38,27 @@ class UserRepository
 
     public function findOrCreateFolder(string $name): int
     {
-        $folder = Folder::getByName($name);
-        if ($folder instanceof Folder) {
+        if (null !== $folder = Folder::getByName($name)) {
             return $folder->getId();
         }
 
-        $folder = new Folder();
-        $folder->setParentId(0);
-        $folder->setName($name);
-        $folder->save();
+        $lock = $this->lockFactory->createLock('opendxp_oauth2_admin_user_folder', self::FOLDER_LOCK_TTL);
+        $lock->acquire(true);
 
-        return $folder->getId();
+        try {
+            if (null !== $folder = Folder::getByName($name)) {
+                return $folder->getId();
+            }
+
+            $folder = new Folder();
+            $folder->setParentId(0);
+            $folder->setName($name);
+            $folder->save();
+
+            return $folder->getId();
+        } finally {
+            $lock->release();
+        }
     }
 
     public function save(User $user): void

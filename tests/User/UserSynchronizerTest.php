@@ -202,6 +202,10 @@ class FakeUserRepository extends UserRepository
 
     public bool $failOnSave = false;
 
+    public function __construct()
+    {
+    }
+
     public function add(User $user): User
     {
         $this->users[] = $user;
