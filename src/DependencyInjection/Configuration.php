@@ -5,6 +5,20 @@ namespace Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
+/**
+ * @phpstan-type ClientConfig array{
+ *     label: string,
+ *     scopes: string[],
+ *     claims: array{id: string, username: string, email: ?string, firstname: ?string, lastname: ?string, groups: ?string},
+ *     link_existing_users: 'none'|'username'|'email',
+ *     pkce: bool,
+ *     create_users: bool,
+ *     language: string,
+ *     folder: ?string,
+ *     admin_groups: string[],
+ *     roles: array<string, string[]>,
+ * }
+ */
 final class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder

@@ -39,7 +39,7 @@ class UserRepository
     public function findOrCreateFolder(string $name): int
     {
         if (null !== $folder = Folder::getByName($name)) {
-            return $folder->getId();
+            return (int) $folder->getId();
         }
 
         $lock = $this->lockFactory->createLock('opendxp_oauth2_admin_user_folder', self::FOLDER_LOCK_TTL);
@@ -47,7 +47,7 @@ class UserRepository
 
         try {
             if (null !== $folder = Folder::getByName($name)) {
-                return $folder->getId();
+                return (int) $folder->getId();
             }
 
             $folder = new Folder();
@@ -55,7 +55,7 @@ class UserRepository
             $folder->setName($name);
             $folder->save();
 
-            return $folder->getId();
+            return (int) $folder->getId();
         } finally {
             $lock->release();
         }
@@ -73,7 +73,7 @@ class UserRepository
     {
         $listing = new Listing();
         $listing->setCondition($condition, [$value]);
-        $users = array_values(array_filter($listing->getUsers(), static fn ($item) => $item instanceof User));
+        $users = $listing->getUsers();
 
         if (\count($users) > 1) {
             throw new \UnexpectedValueException('Several users match');

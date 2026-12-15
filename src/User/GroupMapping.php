@@ -19,9 +19,12 @@ final readonly class GroupMapping
     ) {
     }
 
+    /**
+     * @param array{admin_groups: string[], roles: array<string, string[]>, ...} $config
+     */
     public static function fromConfig(array $config): self
     {
-        return new self($config['admin_groups'] ?? [], $config['roles'] ?? []);
+        return new self($config['admin_groups'], $config['roles']);
     }
 
     public function managesPermissions(): bool

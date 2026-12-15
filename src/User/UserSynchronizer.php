@@ -2,6 +2,7 @@
 
 namespace Imba28\OpenDxpOAuth2AdminBundle\User;
 
+use Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection\Configuration;
 use OpenDxp\Model\User;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
@@ -11,6 +12,8 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  * "oauth2:<client>:<id>" in the provider field of the user. The username or email of the provider are
  * only used to create a user or, if enabled, to link an existing one on the first login: they can
  * change and must not decide which user is logged in.
+ *
+ * @phpstan-import-type ClientConfig from Configuration
  */
 final readonly class UserSynchronizer
 {
@@ -18,6 +21,9 @@ final readonly class UserSynchronizer
 
     private const NAME_PATTERN = '/^[a-zA-Z0-9\-\.~_@]+$/';
 
+    /**
+     * @param array<string, ClientConfig> $clients
+     */
     public function __construct(
         private array $clients,
         private UserRepository $users,
@@ -26,7 +32,7 @@ final readonly class UserSynchronizer
     }
 
     /**
-     * @param array $data resource owner data of the provider
+     * @param array<array-key, mixed> $data resource owner data of the provider
      *
      * @throws AuthenticationException if the user may not log in
      */
@@ -84,6 +90,9 @@ final readonly class UserSynchronizer
         return $user;
     }
 
+    /**
+     * @param ClientConfig $config
+     */
     private function linkOrCreate(array $config, string $provider, ?string $username, ?string $email): User
     {
         if (null === $username) {

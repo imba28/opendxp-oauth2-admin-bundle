@@ -7,6 +7,9 @@ namespace Imba28\OpenDxpOAuth2AdminBundle\User;
  */
 final readonly class ClaimReader
 {
+    /**
+     * @param array<array-key, mixed> $data
+     */
     public function __construct(private array $data)
     {
     }
