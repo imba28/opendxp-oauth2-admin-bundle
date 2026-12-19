@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Imba28\OpenDxpOAuth2AdminBundle\DependencyInjection;
 
 use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminAuthenticator;
+use Imba28\OpenDxpOAuth2AdminBundle\Security\OAuth2AdminToken;
 use OpenDxp\Bundle\CoreBundle\DependencyInjection\ConfigurationHelper;
+use OpenDxp\Tool\SerializationScope;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -29,6 +31,15 @@ final class OpenDxpOAuth2AdminExtension extends Extension implements PrependExte
      */
     public function prepend(ContainerBuilder $container): void
     {
+        // allows editmode/preview to read our custom token
+        $container->prependExtensionConfig('opendxp', [
+            'serialization' => [
+                SerializationScope::Authentication->value => [
+                    'allowed_classes' => [OAuth2AdminToken::class => true],
+                ],
+            ],
+        ]);
+
         if ($container->hasParameter(self::FIREWALL_SETTINGS)) {
             $settings = $container->getParameter(self::FIREWALL_SETTINGS);
         } else {
