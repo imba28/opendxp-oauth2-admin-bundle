@@ -28,6 +28,16 @@
         }
     },
     "config": {
+        "policy": {
+            "advisories": {
+                "ignore": {
+                    "openspout/openspout": {
+                        "constraint": "5.3.0",
+                        "reason": "Last release for PHP 8.3, gets no security fixes. Dependency of open-dxp/admin-bundle, not used by this bundle."
+                    }
+                }
+            }
+        },
         "sort-packages": true
     }
 }
